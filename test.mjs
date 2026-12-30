@@ -41,3 +41,20 @@ spindle.chats.getActive=()=>{throw Error('userId required')}
 await handler({op:'load'},'owner')
 assert.match(result.error,/현재 채팅 조회 실패/)
 console.log('scope mock PASS')
+spindle.chats.getActive=()=>({id:'a',character_id:'1'})
+db['cast-a.json']=JSON.stringify({...save,user:'owner',world:'old world',style:'old style'})
+const legacy=(await run())[0].content
+for(const text of ['old world','old style','[장면 중심]','[인물별 지식]','[개별 문체]','[등장 제한]'])assert.ok(legacy.includes(text))
+const keys=['focus','knowledge','voice','entrance']
+for(let i=0;i<16;i++){
+ const settings=Object.fromEntries(keys.map((k,j)=>[k,!!(i&(1<<j))]))
+ await handler({...save,settings},'owner')
+ await handler({op:'load'},'owner')
+ assert.deepEqual(result.config.settings,settings)
+ const s=(await run())[0].content
+ ;['[장면 중심]','[인물별 지식]','[개별 문체]','[등장 제한]'].forEach((tag,j)=>assert.equal(s.includes(tag),settings[keys[j]]))
+ assert.equal(s.includes('[기본 시점]'),!settings.focus)
+ assert.equal(s.includes('[공통 문체]'),!settings.voice)
+ assert.equal(await run('other'),input)
+}
+console.log('legacy + 16 combinations PASS')

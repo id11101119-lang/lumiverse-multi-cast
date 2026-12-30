@@ -39,6 +39,19 @@ export function setup(ctx){
      return input
    }
    const on=check(body,'다인물 서술 사용',cfg.enabled,()=>{})
+   const panel=el(body,'details','','margin:12px 0;border:1px solid #8884;border-radius:12px;padding:10px')
+   panel.open=true
+   el(panel,'summary','장면 연출 · 채팅별 설정','cursor:pointer;font-weight:600')
+   const toggles={}
+   for(const [key,title,hint] of [
+     ['focus','장면 중심 시점 전환','단둘이 만나면 그 인물의 시점으로 한 턴을 마칠 수 있어요.'],
+     ['knowledge','인물별 정보 격리','각자가 직접 알게 된 범위에서만 반응하도록 요청해요.'],
+     ['voice','개별 문체 유지','시점 인물의 카드에 적힌 인칭과 문체를 따라요.'],
+     ['entrance','무리한 등장 방지','장면과 무관한 난입이나 연락을 줄여요.']
+   ]){
+     toggles[key]=check(panel,title,cfg.settings?.[key]!==false,()=>{})
+     el(panel,'small',hint,'display:block;opacity:.8;margin:5px 0')
+   }
    const count=el(body,'div','','margin-top:14px;font-weight:600')
    const search=el(body,'input','',field);search.placeholder='기존 카드 이름 검색'
    const list=el(body,'div','','max-height:32vh;overflow:auto')
@@ -59,7 +72,7 @@ export function setup(ctx){
      const n=el(wrap,'textarea','',field);n.rows=2;n.value=value;return n
    }
    const world=note('공통 배경 (선택)',cfg.world),style=note('서술 지침 (선택)',cfg.style)
-   const save=button(body,'이 채팅에 저장',()=>request({op:'save',id:p.id,enabled:on.checked,ids:[...ids],world:world.value,style:style.value}))
+   const save=button(body,'이 채팅에 저장',()=>request({op:'save',id:p.id,enabled:on.checked,settings:Object.fromEntries(Object.entries(toggles).map(([k,n])=>[k,n.checked])),ids:[...ids],world:world.value,style:style.value}))
    save.style.background='#6752b7';save.style.color='white'
    body.oninput=()=>{status.textContent='변경 후 저장해 주세요.'}
    el(body,'small','선택한 카드의 설명·성격·시나리오가 매번 모델에 전달됩니다. 채팅을 옮기면 다시 불러오세요.')
