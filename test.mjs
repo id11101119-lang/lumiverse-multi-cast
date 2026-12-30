@@ -29,3 +29,15 @@ chat='a'
 await handler({...save,enabled:false})
 assert.equal(await run(),input)
 console.log('PASS')
+spindle.chats.getActive=user=>{assert.equal(user,'owner');return {id:chat,character_id:'1'}}
+spindle.characters.list=({userId})=>{assert.equal(userId,'owner');return {data:cards,total:2}}
+await handler({op:'load'},'owner')
+assert.equal(result.id,'a')
+await handler(save,'owner')
+spindle.characters.get=async (id,user)=>user==='owner'?cards[1]:null
+assert.equal((await run()).length,2)
+spindle.log={warn:()=>{}}
+spindle.chats.getActive=()=>{throw Error('userId required')}
+await handler({op:'load'},'owner')
+assert.match(result.error,/현재 채팅 조회 실패/)
+console.log('scope mock PASS')
